@@ -57,6 +57,13 @@
         defaultModel = lib.mkDefault "deepseek-flash";
         defaultThinkingLevel = lib.mkDefault "low";
 
+        # Add `codemode` next to the default tools (read, bash, edit, write).
+        # Scripts call the other tools from a QuickJS sandbox, so a single
+        # call can run many tool calls in parallel and filter large output
+        # before it reaches the model. `codemode.mode` stays at the default
+        # `on`, which keeps the normal tools declared.
+        defaultTools = ["+codemode"];
+
         # Fail stalled provider streams fast so retry starts sooner.
         httpIdleTimeoutMs = 20000;
         retry.maxRetries = 8;
