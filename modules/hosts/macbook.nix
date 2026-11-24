@@ -131,6 +131,7 @@
         self.homeModules.herdr-app
         self.homeModules.t3-code
         self.homeModules.delta
+        self.homeModules.superfile
       ];
     };
 
