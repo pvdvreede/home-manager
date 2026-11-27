@@ -60,9 +60,14 @@
         # Add `codemode` next to the default tools (read, bash, edit, write).
         # Scripts call the other tools from a QuickJS sandbox, so a single
         # call can run many tool calls in parallel and filter large output
-        # before it reaches the model. `codemode.mode` stays at the default
-        # `on`, which keeps the normal tools declared.
+        # before it reaches the model.
         defaultTools = ["+codemode"];
+
+        # `only` hides the built-in and extension tools from the model and
+        # lists them in the `codemode` description instead, so every tool call
+        # goes through a codemode script. This is the only supported way to
+        # interact.
+        codemode.mode = "only";
 
         # Fail stalled provider streams fast so retry starts sooner.
         httpIdleTimeoutMs = 20000;
