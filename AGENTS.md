@@ -16,12 +16,13 @@ modules/
 
 - `modules/**` is loaded wholesale by `import-tree`; there is no import list to
   maintain. Add a file, get an output.
-- Multi-file modules use a directory with `default.nix` (e.g. `herdr/`, `lima/`,
-  `neovim/`, `pi-coding-agent/`). Nested `*.nix` are still auto-imported, so keep
-  data files (`.lua`, `.toml`, `.md`) out of Nix parsing or use `_`-prefixed dirs
-  (`lima/_vms/`).
-- `darwinModules` are declared inline in `modules/hosts/macbook.nix`, not a
-  top-level directory.
+- Multi-file modules use a directory with `default.nix` and are discovered by
+  listing `modules/homeModules/`. Nested `*.nix` are still auto-imported, so keep
+  data files (`.lua`, `.toml`, `.md`, `.json`, `.js`) out of Nix parsing: put them
+  in a `files/` subdirectory or a `_`-prefixed dir (see `herdr-app/files/`,
+  `lima/_vms/`).
+- `darwinModules` are declared inline in the host file under `modules/hosts/`;
+  there is no top-level `darwinModules` directory.
 
 ## Conventions
 
@@ -33,18 +34,32 @@ modules/
   ```
 - Attribute names are camelCase (`zed-editor` -> `homeModules.zed-editor`).
 - Hosts wire concrete configs by listing `self.homeModules.*` / `self.nixosModules.*`.
+  Read the host file to see what a host includes; do not assume.
 - Adding an app/tool = new `homeModules/<name>.nix` + add to the relevant host's
   `imports`. No registry file.
 - Unfree allowed; stateVersions are pinned per host.
 
 ## Hosts / targets
 
-| target    | system          | tool            |
-|-----------|-----------------|-----------------|
-| `macbook` | aarch64-darwin  | darwin-rebuild  |
-| `desktop` | x86_64-linux    | home-manager    |
-| `vm`      | x86_64-linux    | home-manager    |
-| `xps-13`  | x86_64-linux    | nixos-rebuild   |
+This file does not keep a static host list, because host names change. Discover
+the real targets:
+
+```sh
+nix eval --json .#darwinConfigurations --apply builtins.attrNames  # nix-darwin
+nix eval --json .#nixosConfigurations --apply builtins.attrNames   # NixOS
+nix eval --json .#homeConfigurations --apply builtins.attrNames    # standalone HM
+nix flake show --all-systems                                       # everything
+```
+
+- One host = one file under `modules/hosts/`. The file defines
+  `flake.<kind>Configurations.<name>` and the host module that wires the system.
+- The tool follows from the attribute name: `darwinConfigurations` ->
+  `darwin-rebuild`, `nixosConfigurations` -> `nixos-rebuild`,
+  `homeConfigurations` -> `home-manager`.
+- Systems are listed in `flake.nix` (`systems`); a host pins its own
+  `nixpkgs.hostPlatform` in its host file.
+- The install apps are built in `flake.nix`; check there before assuming an app
+  name exists.
 
 ## Validating changes (agents)
 
@@ -54,16 +69,18 @@ Only the owner applies changes. Agents verify by evaluating/building, not activa
 ```sh
 nix-instantiate --parse modules/homeModules/foo.nix   # syntax-check one file
 nix flake check --no-build                            # evaluate all outputs
-nix eval .#nixosConfigurations.desktop.config.system.build.toplevel.drvPath
-nix eval .#homeConfigurations.vm.activationPackage.drvPath
-nix build .#darwinConfigurations.macbook.system --no-link   # build, do NOT switch
+
+# pick a real host with the discovery commands above, then evaluate or build:
+nix eval .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath
+nix eval .#homeConfigurations.<host>.activationPackage.drvPath
+nix build .#darwinConfigurations.<host>.system --no-link   # build, do NOT switch
 ```
 
 Cross-system (linux config on darwin) builds may need a remote builder; prefer
 `nix eval` when a full build is unnecessary.
 
-The install apps (`.#macbook`, `.#desktop`, `.#vm`, `default`) and the README
-bootstrap commands are **owner-only** and must not be run by agents.
+The install apps in `flake.nix` and the README bootstrap commands are
+**owner-only** and must not be run by agents.
 
 ## Notes
 
