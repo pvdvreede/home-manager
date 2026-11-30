@@ -37,6 +37,19 @@
     # system prompt. Distinct from AGENTS.md, and a project
     # .pi/APPEND_SYSTEM.md overrides this file outright (no concatenation).
     appendSystemPrompt = ./append-system-prompt.md;
+
+    # billion-context config (~/.config/billion-context/billion-context.json).
+    # billion-context's pi lane ships its own sub-agent surface (acp_delegate).
+    # It detects the pi-subagents package and then auto-disables itself with a
+    # startup warning. pi-subagents is the one sub-agent system here (the
+    # subagents.agentOverrides above hand its agents the ACP tools), so opt out
+    # of acp_delegate on purpose: `subagents: false` removes its tools, prompt
+    # and shortcut, and silences the warning. billion-context only seeds this
+    # file when it is absent and never overwrites it, so a read-only Nix
+    # symlink is safe.
+    billionContextConfig = (pkgs.formats.json {}).generate "billion-context.json" {
+      pi.subagents = false;
+    };
   in {
     programs.pi-coding-agent = {
       enable = true;
@@ -73,6 +86,27 @@
         httpIdleTimeoutMs = 20000;
         retry.maxRetries = 8;
 
+        # billion-context (ACP) cancels Pi's native auto-compaction for every
+        # session it carries. A pi-subagents child loads the ACP extension, but
+        # the bundled agent frontmatter `tools:` allowlist filters extension
+        # tools out, so the child would lose both compression and native
+        # compaction. Each override repeats the bundled allowlist (checked
+        # against pi-subagents 0.90.0) and appends the ACP tools. ACP injection
+        # is all-or-none: never list a subset of these names.
+        # Re-check the per-role lists after a pi-subagents upgrade.
+        subagents.agentOverrides = let
+          acp = ["compress" "decompress" "search_context" "acp_status" "acp_cache"];
+          role = tools: {tools = tools ++ acp;};
+        in {
+          scout = role ["read" "grep" "find" "ls" "bash" "write" "contact_supervisor"];
+          researcher = role ["read" "write" "web_search" "fetch_content" "get_search_content" "source_check"];
+          reviewer = role ["read" "grep" "find" "ls" "watchdog_diff" "contact_supervisor"];
+          oracle = role ["read" "grep" "find" "ls" "bash"];
+          worker = role ["read" "grep" "find" "ls" "bash" "edit" "write" "contact_supervisor"];
+          delegate = role ["read" "grep" "find" "ls" "bash" "edit" "write" "contact_supervisor"];
+          evidence-auditor = role ["read" "web_search" "fetch_content" "get_search_content" "source_check"];
+        };
+
         # Hide thinking blocks in the transcript by default (`ctrl+t` still
         # toggles them back on at runtime). The collapsed label still uses the
         # themed `thinkingText` colour, so it stays visually distinct.
@@ -90,9 +124,9 @@
         # when you want newer extensions.
         packages = [
           "npm:pi-web-search@1.7.0"
-          "npm:@juicesharp/rpiv-ask-user-question@2.15.0"
-          "npm:billion-context@0.1.214"
-          "npm:pi-subagents@0.88.1"
+          "npm:@juicesharp/rpiv-ask-user-question@2.16.0"
+          "npm:billion-context@0.1.217"
+          "npm:pi-subagents@0.90.0"
         ];
 
         # Locally authored extensions, owned by Nix.
@@ -123,6 +157,7 @@
     # in-place are lost on the next `home-manager switch`.
     home.file = {
       ".pi/agent/APPEND_SYSTEM.md".source = appendSystemPrompt;
+      ".config/billion-context/billion-context.json".source = billionContextConfig;
     };
 
     home.sessionVariables.PI_SKIP_VERSION_CHECK = "1";
