@@ -142,6 +142,14 @@
           url = "https://mcp.datadoghq.com/v1/mcp";
           description = "Query Datadog logs, metrics, traces, monitors, dashboards and incidents";
         };
+        mcpServers.atlassian = {
+          url = "https://mcp.atlassian.com/v2/mcp";
+          description = "Search, read and update Jira issues and Confluence pages";
+        };
+        mcpServers.aws = {
+          url = "https://aws-mcp.us-east-1.api.aws/mcp";
+          description = "Call AWS APIs and search AWS docs as the role picked at OAuth login";
+        };
       };
     };
 
