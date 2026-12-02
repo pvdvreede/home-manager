@@ -83,6 +83,7 @@
       "herdr-app"
       "t3-code"
       "wezterm@nightly"
+      "ghostty"
     ];
 
     users.users."paul.vandevreede" = {
@@ -120,6 +121,8 @@
         self.homeModules.devenv
         self.homeModules.direnv
         self.homeModules.zed-editor
+        self.homeModules.fresh-editor
+        self.homeModules.ghostty
         self.homeModules.pi-coding-agent
         self.homeModules.awscli
         self.homeModules.granted
