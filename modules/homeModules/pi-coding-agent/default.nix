@@ -80,7 +80,7 @@
         # lists them in the `codemode` description instead, so every tool call
         # goes through a codemode script. This is the only supported way to
         # interact.
-        codemode.mode = "only";
+        codemode.mode = "on";
 
         # Fail stalled provider streams fast so retry starts sooner.
         httpIdleTimeoutMs = 20000;
