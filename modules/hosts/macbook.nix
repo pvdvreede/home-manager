@@ -90,6 +90,7 @@
       "herdr-app"
       "t3-code"
       "wezterm@nightly"
+      "ghostty"
     ];
 
     users.users.pvdvreede = {
@@ -126,6 +127,7 @@
         self.homeModules.direnv
         self.homeModules.vscode
         self.homeModules.zed-editor
+        self.homeModules.ghostty
         self.homeModules.pi-coding-agent
         self.homeModules.wezterm
         self.homeModules.herdr-app

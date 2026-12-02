@@ -4,6 +4,7 @@
       enable = true;
       package = null;
       settings = {
+        auto-update = "off";
         scrollbar = "never";
         font-size = 16;
         window-padding-x = 5;
