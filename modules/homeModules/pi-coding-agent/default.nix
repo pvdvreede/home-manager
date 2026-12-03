@@ -112,6 +112,9 @@
         # themed `thinkingText` colour, so it stays visually distinct.
         hideThinkingBlock = true;
 
+        # Use the terminal's own scrollback and scroll shortcuts.
+        tuiMode = "regular";
+
         # Extensions distributed as npm/git packages. Pi installs these into
         # <configDir>/npm using an explicit `--prefix`, so no writable global
         # npm prefix (and no npmCommand wrapper) is needed.
@@ -125,7 +128,7 @@
         packages = [
           "npm:pi-web-search@1.7.0"
           "npm:@juicesharp/rpiv-ask-user-question@2.16.0"
-          "npm:billion-context@0.1.217"
+          "npm:billion-context@0.1.218"
           "npm:pi-subagents@0.90.0"
         ];
 
