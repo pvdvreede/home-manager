@@ -110,6 +110,7 @@
       imports = [
         self.homeModules.fish
         self.homeModules.helix
+        self.homeModules.mitos
         self.homeModules.git
         self.homeModules.jujutsu
         self.homeModules.lazygit

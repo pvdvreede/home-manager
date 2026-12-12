@@ -1,0 +1,71 @@
+theme = "solarized_dark"
+
+[terminal]
+true-color = true
+
+[editor]
+line-number = "relative"
+trim-trailing-whitespace = true
+trim-final-newlines = true
+
+[editor.cursor.shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.mouse]
+enable = true
+
+[editor.soft-wrap]
+enable = true
+
+[editor.indent-guides]
+render = true
+character = "|"
+
+[editor.whitespace.render]
+default = "all"
+newline = "none"
+
+[editor.statusline]
+left = [
+  "spinner",
+  "mode",
+  "file-name",
+  "read-only-indicator",
+  "file-modification-indicator",
+]
+right = ["branch", "diagnostics", "file-type"]
+separator = "│"
+mode.normal = "NORMAL"
+mode.insert = "INSERT"
+mode.select = "SELECT"
+
+[editor.lsp.messages]
+enable = true
+
+[editor.lsp.inlay-hints]
+enable = false
+
+[editor.file-picker]
+hidden = false
+
+[keys.normal]
+esc = ["collapse_selection", "keep_primary_selection"]
+"{" = ["goto_previous_paragraph", "collapse_selection"]
+"}" = ["goto_next_paragraph", "collapse_selection"]
+G = "goto_file_end"
+C-p = "file_picker_in_current_working_directory"
+
+[keys.select]
+"{" = ["extend_to_line_bounds", "goto_previous_paragraph"]
+"}" = ["extend_to_line_bounds", "goto_next_paragraph"]
+G = "goto_file_end"
+
+[keys.insert]
+C-a = "goto_line_start"
+C-e = "goto_line_end"
+C-d = ["extend_line_below", "yank", "paste_after", "collapse_selection"]
+C-k = ["extend_line_below", "delete_selection"]
+C-K = ["extend_line_below", "delete_selection", "move_line_up", "paste_after", "collapse_selection"]
+C-J = ["extend_line_below", "delete_selection", "move_line_down", "paste_after", "collapse_selection"]
