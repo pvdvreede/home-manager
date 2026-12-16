@@ -50,7 +50,7 @@
             args = "";
           };
           mainBranches = ["master" "main"];
-          skipHookPrefix = "WIP";
+          skipHookPrefixes = ["WIP"];
           autoFetch = true;
           autoRefresh = true;
           autoForwardBranches = "onlyMainBranches";
