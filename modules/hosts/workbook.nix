@@ -80,9 +80,6 @@
     homebrew.onActivation.upgrade = true;
     homebrew.casks = [
       "zed"
-      "herdr-app"
-      "t3-code"
-      "wezterm@nightly"
       "ghostty"
     ];
 
@@ -115,20 +112,15 @@
         self.homeModules.ghq
         self.homeModules.wt
         self.homeModules.starship
-        self.homeModules.kitty
         self.homeModules.lima
         self.homeModules.nix
         self.homeModules.devenv
         self.homeModules.direnv
         self.homeModules.zed-editor
-        self.homeModules.fresh-editor
         self.homeModules.ghostty
         self.homeModules.pi-coding-agent
         self.homeModules.awscli
         self.homeModules.granted
-        self.homeModules.herdr-app
-        self.homeModules.t3-code
-        self.homeModules.wezterm
         self.homeModules.delta
       ];
 
